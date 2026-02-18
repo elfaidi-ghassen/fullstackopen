@@ -9,3 +9,14 @@ Content-Type: application/json
     "url": "mypost.com",
     "likes": 1000
 }
+###
+PUT http://localhost:3003/api/blogs/6908c1852f1c6257cee46c06
+Content-Type: application/json
+
+{
+    "title": "History of Javascript",
+    "author": "JsDev",
+    "url": "post.com",
+    "likes": 6,
+    "user": "690545a9a556ae76790b9a0d"
+}

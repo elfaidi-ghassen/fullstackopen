@@ -6,12 +6,17 @@ const customError = require('../utils/custom_error')
 
 loginRouter.post('/', async (request, response) => {
   const { username, password } = request.body
-
   let user = await User.findOne({ username })
   // NOTE: bcrypt throws an error if one of the arguments isn't a string
-  if (!user || !comparePasswordWithHash(password, user.passwordHash)) {
+  if (!user) {
     throw customError.Authentication('invalid username or password')
   }
+
+  let isValid = await comparePasswordWithHash(password, user.passwordHash)
+  if (!isValid) {
+    throw customError.Authentication('invalid username or password')
+  }
+
   let tokenForUser =  {
     username: user.username,
     id: user._id

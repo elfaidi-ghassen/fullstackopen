@@ -43,12 +43,12 @@ const initialBlogs = [
 const initialUsers = [
   {
     username: 'gh12',
-    password: '1234',
+    passwordHash: '1234',
     name: 'ghassen'
   },
   {
     username: 'alpha12',
-    password: '123456',
+    passwordHash: '123456',
     name: 'alfred'
   }
 ]

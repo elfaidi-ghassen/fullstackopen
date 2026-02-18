@@ -12,7 +12,7 @@ describe('when there are a few users', () => {
   beforeEach(async() => {
     await User.deleteMany({})
     const users = helper.initialUsers
-    await helper.saveAll(User, users)
+    await helper.saveListOf(User, users)
   })
   describe('adding of new user', () => {
     const newUser = {

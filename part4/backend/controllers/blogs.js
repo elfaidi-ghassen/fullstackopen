@@ -3,7 +3,7 @@ const Blog = require('../models/blog')
 const CustomError = require('../utils/custom_error')
 const { userExtractor } = require('../utils/middleware')
 blogsRouter.get('/', async (request, response) => {
-  const blogs = await Blog.find({})
+  const blogs = await Blog.find({}).populate('user', { username: 1, name: 1})
   response.json(blogs)
 })
 
@@ -42,7 +42,7 @@ blogsRouter.delete('/:id', userExtractor, async (request, response) => {
 
 
 
-blogsRouter.put('/:id', async (request, response) => {
+blogsRouter.put('/:id', userExtractor, async (request, response) => {
   const id = request.params.id
   const receivedBlog = request.body
   const updatedBlog = await Blog.findById(id)
@@ -53,7 +53,9 @@ blogsRouter.put('/:id', async (request, response) => {
   updatedBlog.author = receivedBlog.author
   updatedBlog.url = receivedBlog.url
   updatedBlog.likes = receivedBlog.likes
+  updatedBlog.user = receivedBlog.user
   await updatedBlog.save()
+  await updatedBlog.populate('user', { name: 1, username: 1 })
   response.json(updatedBlog)
 })
 

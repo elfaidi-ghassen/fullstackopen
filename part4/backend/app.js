@@ -1,9 +1,11 @@
 const express = require('express')
+require('dotenv').config()
 const blogsRouter = require('./controllers/blogs')
 const usersRouter = require('./controllers/users')
 const middleware = require('./utils/middleware')
 const mongoConnection = require('./utils/mongoConnection')
 const loginRouter = require('./controllers/login')
+const testingRouter = require('./controllers/testing')
 
 const app = express()
 
@@ -15,8 +17,10 @@ app.use(middleware.tokenExtractor)
 app.use('/api/blogs', blogsRouter)
 app.use('/api/users', usersRouter)
 app.use('/api/login', loginRouter)
-app.use(middleware.unknownEndpoint)
-app.use(middleware.errorHandler)
+if (process.env.NODE_ENV === 'test') {
+  app.use('/api/testing', testingRouter)
+  app.use(middleware.unknownEndpoint)
+  app.use(middleware.errorHandler)
+}
 
 module.exports = app
-
