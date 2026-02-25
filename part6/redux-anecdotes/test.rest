@@ -1,0 +1,6 @@
+POST http://localhost:3001/anecdotes
+Content-Type: application/json
+
+{
+  "content": "If it hurts, do it more often"
+}
