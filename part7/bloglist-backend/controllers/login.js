@@ -17,23 +17,19 @@ loginRouter.post('/', async (request, response) => {
     throw customError.Authentication('invalid username or password')
   }
 
-  let tokenForUser =  {
+  let tokenForUser = {
     username: user.username,
-    id: user._id
+    id: user._id,
   }
   const token = jwt.sign(tokenForUser, process.env.SECRET)
 
-  response
-    .status(200)
-    .send({token, username: user.username, name: user.name})
-
+  response.status(200).send({ token, username: user.username, name: user.name })
 })
 
-
 async function comparePasswordWithHash(password, hash) {
-  return password !== null &&
-          hash !== null &&
-          await bcrypt.compare(password, hash)
+  return (
+    password !== null && hash !== null && (await bcrypt.compare(password, hash))
+  )
 }
 
 module.exports = loginRouter
