@@ -1,60 +1,49 @@
-import { useState } from 'react'
+import { useDispatch } from 'react-redux'
+import { createNewBlog } from '../reducers/blogsReducer'
+import useField from '../hooks/useField'
 
-function onChangeHandlerTo(setState) {
-  return ({ target }) => setState(target.value)
-}
-
-const CreateNewForm = ({ addBlog }) => {
-  const [blogTitle, setBlogTitle] = useState('')
-  const [blogAuthor, setBlogAuthor] = useState('')
-  const [blogUrl, setBlogUrl] = useState('')
-
+const CreateNewForm = () => {
+  const blogTitle = useField('text')
+  const blogAuthor = useField('text')
+  const blogUrl = useField('text')
+  const dispatch = useDispatch()
   return (
     <form onSubmit={createBlogHandler}>
       <div>
         <label>
           title
-          <input
-            type='text'
-            value={blogTitle}
-            onChange={onChangeHandlerTo(setBlogTitle)}
-          />
+          <input {...blogTitle.options} />
         </label>
       </div>
       <div>
         <label>
           author
-          <input
-            type='text'
-            value={blogAuthor}
-            onChange={onChangeHandlerTo(setBlogAuthor)}
-          />
+          <input {...blogAuthor.options} />
         </label>
       </div>
       <div>
         <label>
           url
-          <input
-            type='text'
-            value={blogUrl}
-            onChange={onChangeHandlerTo(setBlogUrl)}
-          />
+          <input {...blogUrl.options} />
         </label>
       </div>
-      <button type='submit'>
-        create
-      </button>
+      <button type="submit">create</button>
     </form>
   )
   async function createBlogHandler(event) {
     event.preventDefault()
-    addBlog({ title: blogTitle, author: blogAuthor, url: blogUrl })
+    const blog = {
+      title: blogTitle.options.value,
+      author: blogAuthor.options.value,
+      url: blogUrl.options.value,
+    }
+    dispatch(createNewBlog(blog))
     clearCreateBlogForm()
   }
   function clearCreateBlogForm() {
-    setBlogTitle('')
-    setBlogAuthor('')
-    setBlogUrl('')
+    blogTitle.clear()
+    blogAuthor.clear()
+    blogUrl.clear()
   }
 }
 

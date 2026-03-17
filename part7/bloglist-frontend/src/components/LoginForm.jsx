@@ -1,37 +1,21 @@
-
-const LoginForm = ({
-  loginHandler,
-  username,
-  password,
-  handleUsernameChange,
-  handlePasswordChange,
-}) => {
+const LoginForm = ({ loginHandler, username, password }) => {
   return (
     <>
       <h2>log in to application</h2>
       <form onSubmit={loginHandler}>
         <div>
           <label>
-              username
-            <input
-              type="text"
-              value={username}
-              onChange={handleUsernameChange} />
+            username
+            <input {...username.options} />
           </label>
         </div>
         <div>
           <label>
-              password
-            <input
-              type="password"
-              value={password}
-              onChange={handlePasswordChange} />
+            password
+            <input {...password.options} />
           </label>
         </div>
-        <button
-          type="submit">
-              login
-        </button>
+        <button type="submit">login</button>
       </form>
     </>
   )
