@@ -6,6 +6,14 @@ blogsRouter.get('/', async (request, response) => {
   const blogs = await Blog.find({}).populate('user', { username: 1, name: 1 })
   response.json(blogs)
 })
+blogsRouter.get('/:id', async (request, response) => {
+  const id = request.params.id
+  const blogs = await Blog.findById(id).populate('user', {
+    username: 1,
+    name: 1,
+  })
+  response.json(blogs)
+})
 
 blogsRouter.post('/', userExtractor, async (request, response) => {
   let user = request.user
@@ -43,14 +51,34 @@ blogsRouter.put('/:id', userExtractor, async (request, response) => {
   if (!updatedBlog) {
     return response.status(404).end()
   }
+  // needed so that we can run .save
   updatedBlog.title = receivedBlog.title
   updatedBlog.author = receivedBlog.author
   updatedBlog.url = receivedBlog.url
   updatedBlog.likes = receivedBlog.likes
   updatedBlog.user = receivedBlog.user
+  updatedBlog.comments = receivedBlog.comments
   await updatedBlog.save()
   await updatedBlog.populate('user', { name: 1, username: 1 })
   response.json(updatedBlog)
+})
+
+blogsRouter.get('/:id/comments', async (request, response) => {
+  const id = request.params.id
+  const blog = await Blog.findById(id).populate('user', {
+    username: 1,
+    name: 1,
+  })
+  response.json(blog.comments)
+})
+
+blogsRouter.post('/:id/comments', async (request, response) => {
+  const comment = request.body.comment
+  const id = request.params.id
+  const blog = await Blog.findById(id)
+  blog.comments.push(comment)
+  const savedBlog = await blog.save()
+  response.json(savedBlog)
 })
 
 module.exports = blogsRouter

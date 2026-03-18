@@ -20,3 +20,10 @@ Content-Type: application/json
     "likes": 6,
     "user": "690545a9a556ae76790b9a0d"
 }
+###
+POST http://localhost:5173/api/blogs/69bac2001e7f33a3dfd030fa/comments
+Content-Type: application/json
+
+{
+    "comment": "lovely"
+}

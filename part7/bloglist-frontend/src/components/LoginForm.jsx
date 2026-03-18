@@ -4,30 +4,68 @@ import blogService from '../services/blogs'
 import { useDispatch } from 'react-redux'
 import { setUser } from '../reducers/currentUserReducer'
 import { setError, setSuccess } from '../reducers/notificationReducer'
+import { useNavigate } from 'react-router-dom'
+import styled from 'styled-components'
+import Button from '../styles/Button'
+
+const LoginButton = styled(Button)`
+  border: 1px solid #ddd;
+  color: #eee;
+  background-color: #0a8a79;
+  font-weight: bold;
+  font-weight: normal;
+  margin-top: 8px;
+  padding: 4px 40px;
+  margin-top: 15px;
+  margin-bottom: 0;
+`
+
+const Form = styled.form`
+  background-color: #eee;
+  padding: 20px;
+  border-radius: 6px;
+  width: 60%;
+  border-bottom: 4px solid #ddd;
+`
+const InputLine = styled.div``
+
+const TextInput = styled.input`
+  display: block;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 6px 8px;
+  width: 60%;
+  margin-bottom: 4px;
+  font: inherit;
+`
+
+const Label = styled.label`
+  font-weight: 500;
+`
 
 const LoginForm = () => {
   const username = useField('text')
   const password = useField('password')
   const dispatch = useDispatch()
-
+  const navigate = useNavigate()
   return (
     <>
       <h2>log in to application</h2>
-      <form onSubmit={loginHandler}>
-        <div>
-          <label>
+      <Form onSubmit={loginHandler}>
+        <InputLine>
+          <Label>
             username
-            <input {...username.options} />
-          </label>
-        </div>
-        <div>
-          <label>
+            <TextInput {...username.options} />
+          </Label>
+        </InputLine>
+        <InputLine>
+          <Label>
             password
-            <input {...password.options} />
-          </label>
-        </div>
-        <button type="submit">login</button>
-      </form>
+            <TextInput {...password.options} />
+          </Label>
+        </InputLine>
+        <LoginButton type="submit">Login</LoginButton>
+      </Form>
     </>
   )
 
@@ -44,6 +82,7 @@ const LoginForm = () => {
       username.clear()
       password.clear()
       dispatch(setSuccess('Logged in successfully'))
+      navigate('/')
     } catch (error) {
       dispatch(setError(error.response.data.error))
     }

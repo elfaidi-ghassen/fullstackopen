@@ -1,33 +1,30 @@
-import { useDispatch, useSelector } from 'react-redux'
-import Blog from './Blog'
-import { incrementLikesOf, deleteBlog } from '../reducers/blogsReducer'
+import { useSelector } from 'react-redux'
+import { Link } from 'react-router-dom'
+import styled from 'styled-components'
+
+const StyledLink = styled(Link)``
+const ListItem = styled.li`
+  list-style: none;
+  &:hover {
+    text-decoration: underline;
+  }
+`
+const List = styled.ul`
+  padding: 0;
+`
 
 const BlogList = () => {
-  const dispatch = useDispatch()
   const blogs = useSelector((state) => state.blogs)
-  const currentUser = useSelector((state) => state.currentUser)
-  return blogs.map((blog) => (
-    <Blog
-      key={blog.id}
-      blog={blog}
-      displayRemoveButton={blog.user.username === currentUser.username}
-      onDelete={() => handleDeleteOf(blog)}
-      onLike={() => handleLike(blog)}
-    />
-  ))
 
-  function handleLike(blog) {
-    dispatch(incrementLikesOf(blog))
-  }
-
-  function handleDeleteOf(blogToDelete) {
-    let response = window.confirm(
-      `Removing ${blogToDelete.title} by ${blogToDelete.author}`,
-    )
-    if (!response) return
-
-    dispatch(deleteBlog(blogToDelete))
-  }
+  return (
+    <List>
+      {blogs.map((blog) => (
+        <ListItem key={blog.id}>
+          <StyledLink to={`/blogs/${blog.id}`}>{blog.title}</StyledLink>
+        </ListItem>
+      ))}
+    </List>
+  )
 }
 
 export default BlogList

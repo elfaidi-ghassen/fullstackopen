@@ -2,12 +2,35 @@ import { useEffect } from 'react'
 import blogService from './services/blogs'
 import Notification from './components/Notification'
 import LoginForm from './components/LoginForm'
-import CreateNewForm from './components/CreateNewForm'
-import Toggleable from './components/Toggleable'
 import { useDispatch, useSelector } from 'react-redux'
 import { loadBlogs } from './reducers/blogsReducer'
-import BlogList from './components/BlogList'
 import { setUser } from './reducers/currentUserReducer'
+import {
+  Navigate,
+  NavLink,
+  Route,
+  BrowserRouter as Router,
+  Routes,
+} from 'react-router-dom'
+import BlogsView from './components/BlogsView'
+import UsersView from './components/UsersView'
+import UserView from './components/UserView'
+import BlogView from './components/BlogView'
+
+import styled from 'styled-components'
+import Navigation from './components/Navigation'
+import Header from './components/Header'
+
+const Page = styled.div`
+  font-family: 'Open Sans', sans-serif;
+  font-size: 16px;
+  position: relative;
+`
+
+const Container = styled.div`
+  width: 80%;
+  margin: auto;
+`
 
 const App = () => {
   const dispatch = useDispatch()
@@ -18,28 +41,29 @@ const App = () => {
   }, [])
   useEffect(() => loadUserFrom(window.localStorage), [])
   return (
-    <>
-      <Notification />
-      {!currentUser ? (
-        <LoginForm />
-      ) : (
-        <div>
-          <h2>blogs</h2>
-          <p>
-            {currentUser.name} is logged in
-            <button type="button" onClick={logoutHandler}>
-              logout
-            </button>
-          </p>
+    <Page>
+      <Router>
+        <Notification />
+        <Header />
+        <Navigation />
+        <Container>
+          <Routes>
+            <Route path="/" element={null} />
+            <Route path="/blogs" element={<BlogsView />} />
 
-          <Toggleable button1Label="create new blog">
-            <h3>create new</h3>
-            <CreateNewForm />
-          </Toggleable>
-          <BlogList />
-        </div>
-      )}
-    </>
+            <Route
+              path="/login"
+              element={
+                currentUser ? <Navigate replace to="/login" /> : <LoginForm />
+              }
+            />
+            <Route path="/users" element={<UsersView />} />
+            <Route path="/users/:id" element={<UserView />} />
+            <Route path="/blogs/:id" element={<BlogView />} />
+          </Routes>
+        </Container>
+      </Router>
+    </Page>
   )
 
   function loadUserFrom(source) {
@@ -49,11 +73,6 @@ const App = () => {
       dispatch(setUser(user))
       blogService.setToken(user.token)
     }
-  }
-
-  function logoutHandler(event) {
-    window.localStorage.removeItem('currentUser')
-    dispatch(setUser(null))
   }
 }
 

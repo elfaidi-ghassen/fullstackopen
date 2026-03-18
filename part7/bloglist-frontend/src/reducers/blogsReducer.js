@@ -38,17 +38,6 @@ const createNewBlog = (blog) => {
   }
 }
 
-const incrementLikesOf = (blog) => {
-  return async (dispatch, getState) => {
-    const newBlog = incrementedLike(blog)
-    let updatedBlog = await blogService.update(blog.id, newBlog)
-    let blogs = getState().blogs
-    dispatch(
-      setBlogs(blogs.map(replace(blog).by(updatedBlog)).sort(byLikesDesc)),
-    )
-  }
-}
-
 const deleteBlog = (blogToDelete) => {
   return async (dispatch, getState) => {
     await blogService.deleteById(blogToDelete.id)
@@ -56,24 +45,8 @@ const deleteBlog = (blogToDelete) => {
     dispatch(setBlogs(blogs.filter((blog) => blog.id !== blogToDelete.id)))
   }
 }
-
-// Helpers
 const byLikesDesc = (a, b) => b.likes - a.likes
-function incrementedLike(blog) {
-  return {
-    ...blog,
-    likes: (blog.likes || 0) + 1,
-    user: blog.user.id,
-  }
-}
-function replace(blogToReplace) {
-  return {
-    by: function (updatedBlog) {
-      return (blog) => (blog.id === blogToReplace.id ? updatedBlog : blog)
-    },
-  }
-}
 
 // Exports
-export { loadBlogs, createNewBlog, incrementLikesOf, deleteBlog }
+export { loadBlogs, createNewBlog, deleteBlog }
 export default blogSlice.reducer
