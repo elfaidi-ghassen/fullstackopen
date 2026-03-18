@@ -7,18 +7,18 @@ export default [
     files: ['**/*.js'],
     languageOptions: {
       sourceType: 'commonjs',
-      globals: { ...globals.node }, 
+      globals: { ...globals.node },
       ecmaVersion: 'latest',
     },
-    plugins: { 
+    plugins: {
       '@stylistic/js': stylisticJs,
     },
-    rules: { 
-      '@stylistic/js/indent': ['error', 2],
+    rules: {
+      '@stylistic/js/indent': ['error', 2, { SwitchCase: 1 }],
       '@stylistic/js/linebreak-style': ['error', 'unix'],
       '@stylistic/js/quotes': ['error', 'single'],
       'no-trailing-spaces': 'error',
       '@stylistic/js/semi': ['error', 'never'], // ;
-    }, 
+    },
   },
 ]
