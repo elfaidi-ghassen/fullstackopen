@@ -5,13 +5,12 @@ import { incrementLikesOf, deleteBlog } from '../reducers/blogsReducer'
 const BlogList = () => {
   const dispatch = useDispatch()
   const blogs = useSelector((state) => state.blogs)
-
+  const currentUser = useSelector((state) => state.currentUser)
   return blogs.map((blog) => (
     <Blog
       key={blog.id}
       blog={blog}
-      // displayRemoveButton={blog.user.username === currentUser.username}
-      displayRemoveButton={false}
+      displayRemoveButton={blog.user.username === currentUser.username}
       onDelete={() => handleDeleteOf(blog)}
       onLike={() => handleLike(blog)}
     />
