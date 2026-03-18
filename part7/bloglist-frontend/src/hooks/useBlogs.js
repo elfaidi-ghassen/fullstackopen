@@ -1,37 +1,51 @@
-import { useContext, useEffect } from 'react'
-import BlogsContext, {
-  addBlog,
-  deleteBlog,
-  setBlogs,
-  sortBlogsByLikes,
-  updateBlog,
-} from '../contexts/blogsContext'
+import blogs from '../services/blogs'
 import blogService from '../services/blogs'
 import { useNotification } from './useNotification'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 export const useBlogs = () => {
-  const { blogs, dispatchBlogs } = useContext(BlogsContext)
   const notification = useNotification()
-  const loadBlogs = async () => {
-    const blogs = await blogService.getAll()
-    dispatchBlogs(setBlogs(blogs.sort((a, b) => b.likes - a.likes)))
-    dispatchBlogs(sortBlogsByLikes())
-  }
-  useEffect(() => {
-    loadBlogs()
-  }, [])
+  const queryClient = useQueryClient()
+  const result = useQuery({
+    queryKey: ['blogs'],
+    queryFn: async () => {
+      const blogs = await blogService.getAll()
+      return blogs.sort((a, b) => b.likes - a.likes)
+    },
+    retry: 1,
+  })
+  const newBlogMutation = useMutation({
+    mutationFn: blogService.create,
+    onSuccess: (_, blog) => {
+      queryClient.invalidateQueries({ queryKey: ['blogs'] })
+      notification.success(`a new blog ${blog.title} ${blog.author} added`)
+    },
+    onError: () => {
+      notification.error('there was an error while creating a new blog')
+    },
+  })
+
+  const deleteBlogMutation = useMutation({
+    mutationFn: blogs.deleteById,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['blogs'] })
+    },
+    onError: () => {
+      notification.error('there was an error while deleting the blog')
+    },
+  })
+  const updateBlogMutation = useMutation({
+    mutationFn: ({ id, content }) => blogs.update(id, content),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['blogs'] })
+    },
+    onError: () => {
+      notification.error('there was an error while updating the blog')
+    },
+  })
 
   async function onAddBlog(blogObject) {
-    const createdBlog = await blogService.create(blogObject)
-    try {
-      dispatchBlogs(addBlog(createdBlog))
-      dispatchBlogs(sortBlogsByLikes())
-      notification.success(
-        `a new blog ${createdBlog.title} ${createdBlog.author} added`,
-      )
-    } catch (error) {
-      notification.error('there was an error while creating a new blog')
-    }
+    newBlogMutation.mutate(blogObject)
   }
 
   async function handleDeleteOf(blogToDelete) {
@@ -39,15 +53,13 @@ export const useBlogs = () => {
       `Removing ${blogToDelete.title} by ${blogToDelete.author}`,
     )
     if (!response) return
-    await blogService.deleteById(blogToDelete.id)
-    dispatchBlogs(deleteBlog(blogToDelete.id))
+    deleteBlogMutation.mutate(blogToDelete.id)
   }
+
   // there is a huge concurrency issue here...
   async function likeBlog(likedBlog) {
     const newBlog = incrementedLike(likedBlog)
-    let updatedBlog = await blogService.update(likedBlog.id, newBlog)
-    dispatchBlogs(updateBlog(updatedBlog))
-    dispatchBlogs(sortBlogsByLikes())
+    updateBlogMutation.mutate({ id: newBlog.id, content: newBlog })
   }
 
   function incrementedLike(blog) {
@@ -59,8 +71,7 @@ export const useBlogs = () => {
   }
 
   return {
-    value: blogs,
-    loadBlogs,
+    value: result.isLoading ? [] : result.data,
     onAddBlog,
     handleDeleteOf,
     likeBlog,
